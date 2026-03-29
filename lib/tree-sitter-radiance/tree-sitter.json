@@ -3,12 +3,20 @@
     {
       "name": "radiance",
       "camelcase": "Radiance",
-      "scope": "source.rust",
+      "scope": "source.rad",
       "path": ".",
-      "file-types": ["rs"],
-      "highlights": ["queries/highlights.scm"],
-      "injections": ["queries/injections.scm"],
-      "tags": ["queries/tags.scm"],
+      "file-types": [
+        "rad"
+      ],
+      "highlights": [
+        "queries/highlights.scm"
+      ],
+      "injections": [
+        "queries/injections.scm"
+      ],
+      "tags": [
+        "queries/tags.scm"
+      ],
       "injection-regex": "rad"
     }
   ],

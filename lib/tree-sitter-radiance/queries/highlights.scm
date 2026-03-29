@@ -1,7 +1,50 @@
-; Identifiers
-(identifier) @variable
+; Keywords
+[
+  "fn"
+  "record"
+  "union"
+  "const"
+  "static"
+  "use"
+  "mod"
+  "trait"
+  "instance"
+  "for"
+  "in"
+  "if"
+  "else"
+  "while"
+  "loop"
+  "match"
+  "case"
+  "let"
+  "mut"
+  "return"
+  "throw"
+  "throws"
+  "panic"
+  "assert"
+  "break"
+  "continue"
+  "try"
+  "catch"
+  "as"
+] @keyword
 
-(type_identifier) @type
+[
+  "and"
+  "or"
+  "not"
+] @keyword.operator
+
+; Visibility / extern
+[
+  "pub"
+  "extern"
+] @keyword.modifier
+
+; Attributes
+(attribute) @attribute
 
 ; Literals
 (string_literal) @string
@@ -12,184 +55,237 @@
 
 (boolean_literal) @boolean
 
-; Comments
-(comment) @comment
-
-; Built-in values
-(boolean_literal) @boolean
-
 (nil_literal) @constant.builtin
 
 (undefined_literal) @constant.builtin
 
-; Built-in types
-"i8" @type.builtin
+; Comments
+(line_comment) @comment
 
-"i16" @type.builtin
+(doc_comment) @comment.documentation
 
-"i32" @type.builtin
+; Types
+; By default, we might not have a separate type node for primitives,
+; but we can match common ones.
+((identifier) @type.builtin
+  (#match? @type.builtin "^(u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|isize|usize|bool|void)$"))
 
-"u8" @type.builtin
+; Type declarations
+(record_declaration
+  name: (identifier) @type)
 
-"u16" @type.builtin
+(union_declaration
+  name: (identifier) @type)
 
-"u32" @type.builtin
+(trait_declaration
+  name: (identifier) @type)
 
-"bool" @type.builtin
+; Usage in types
+(pointer_type
+  type: (identifier) @type)
 
-"void" @type.builtin
+(array_type
+  type: (identifier) @type)
 
-"opaque" @type.builtin
+(optional_type
+  type: (identifier) @type)
 
-; Keywords
-"fn" @keyword.function
+(parameter
+  type: (identifier) @type)
 
-"let" @keyword
+(record_field_declaration
+  type: (identifier) @type)
 
-"mut" @keyword
+(union_variant
+  type: (identifier) @type)
 
-"const" @keyword
+(const_declaration
+  type: (identifier) @type)
 
-"static" @keyword
+(static_declaration
+  type: (identifier) @type)
 
-"align" @keyword
+(function_declaration
+  return_type: (identifier) @type)
 
-; Control flow
-"if" @keyword.control
+(function_declaration
+  throws: (identifier) @type)
 
-"else" @keyword.control
+(function_signature
+  return_type: (identifier) @type)
 
-"while" @keyword.control
+(function_signature
+  throws: (identifier) @type)
 
-"loop" @keyword.control
+(instance_declaration
+  trait: (identifier) @type
+  type: (identifier) @type)
 
-"for" @keyword.control
+(let_statement
+  type: (identifier) @type)
 
-"in" @keyword.control
+(cast_expression
+  type: (identifier) @type)
 
-"match" @keyword.control
+; Scoped types
+(pointer_type
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-"case" @keyword.control
+(array_type
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-"return" @keyword.control
+(optional_type
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-(break_expression) @keyword.control
+(parameter
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-(continue_expression) @keyword.control
+(record_field_declaration
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-; Error handling
-"try" @keyword.control.exception
+(const_declaration
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-"catch" @keyword.control.exception
+(static_declaration
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-"throw" @keyword.control.exception
+(function_declaration
+  return_type: (scoped_identifier
+    name: (identifier) @type))
 
-"throws" @keyword.control.exception
+(function_signature
+  return_type: (scoped_identifier
+    name: (identifier) @type))
 
-; Modules and visibility
-"mod" @keyword
+(let_statement
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-"use" @keyword
+(cast_expression
+  type: (scoped_identifier
+    name: (identifier) @type))
 
-(visibility_modifier) @keyword
+; Assume capitalized identifiers in paths are types or variants
+((scoped_identifier
+  path: (identifier) @type)
+  (#match? @type "^[A-Z]"))
 
-"extern" @keyword
+((scoped_identifier
+  name: (identifier) @type)
+  (#match? @type "^[A-Z]"))
 
-; Types and Data structures
-"union" @keyword
+; Functions
+(function_declaration
+  name: (identifier) @function)
 
-"record" @keyword
+(function_signature
+  name: (identifier) @function)
+
+(call_expression
+  function: (identifier) @function.call)
+
+(call_expression
+  function: (scoped_identifier
+    name: (identifier) @function.call))
+
+(call_expression
+  function: (field_expression
+    field: (identifier) @function.method.call))
+
+; Macros
+(macro_invocation
+  macro: (at_identifier) @function.macro)
+
+; Fields
+(field_expression
+  field: (identifier) @property)
+
+(record_field_declaration
+  name: (identifier) @property)
+
+(field_initializer
+  name: (identifier) @property)
+
+(field_pattern
+  name: (identifier) @property)
+
+; Constants / Variants
+(union_variant
+  name: (identifier) @constant)
+
+(const_declaration
+  name: (identifier) @constant)
+
+(static_declaration
+  name: (identifier) @constant)
+
+((identifier) @constant
+  (#match? @constant "^[A-Z][A-Z\\d_]*$"))
+
+; Variables
+(parameter
+  name: (identifier) @variable.parameter)
+
+(identifier) @variable
+
+; Punctuation
+[
+  "("
+  ")"
+  "["
+  "]"
+  "{"
+  "}"
+] @punctuation.bracket
+
+[
+  ","
+  "."
+  ";"
+  "::"
+  ":"
+] @punctuation.delimiter
 
 ; Operators
-"and" @keyword.operator
-
-"or" @keyword.operator
-
-"not" @keyword.operator
-
-"as" @keyword.operator
-
-; Other keywords
-"@test" @keyword
-
-; Compiler built-ins
-"@file" @constant.builtin
-
-"@module" @constant.builtin
-
-"@function" @constant.builtin
-
-"@line" @constant.builtin
-
-"@column" @constant.builtin
-
-(macro_call) @function.builtin
-
-; Punctuation and Operators
-"(" @punctuation.bracket
-
-")" @punctuation.bracket
-
-"{" @punctuation.bracket
-
-"}" @punctuation.bracket
-
-"[" @punctuation.bracket
-
-"]" @punctuation.bracket
-
-"." @punctuation.delimiter
-
-";" @punctuation.delimiter
-
-"," @punctuation.delimiter
-
-":" @punctuation.delimiter
-
-"::" @punctuation.delimiter
-
-".." @operator
-
-"-" @operator
-
-"+" @operator
-
-"/" @operator
-
-"*" @operator
-
-"%" @operator
-
-"&" @operator
-
-"|" @operator
-
-"^" @operator
-
-"~" @operator
-
-"!" @operator
-
-"!=" @operator
-
-"=" @operator
-
-"==" @operator
-
-">" @operator
-
-">=" @operator
-
-"<" @operator
-
-"<=" @operator
-
-"<<" @operator
-
-">>" @operator
-
-"->" @operator
-
-"=>" @operator
-
-"?" @operator
+[
+  "*"
+  "/"
+  "%"
+  "+"
+  "-"
+  "<<"
+  ">>"
+  "&"
+  "^"
+  "|"
+  "=="
+  "!="
+  "<"
+  "<="
+  ">"
+  ">="
+  "="
+  "+="
+  "-="
+  "*="
+  "/="
+  "%="
+  "&="
+  "|="
+  "^="
+  "<<="
+  ">>="
+  "!"
+  "~"
+  "?"
+  ".."
+  "=>"
+  "->"
+] @operator
