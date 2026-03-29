@@ -1,0 +1,5 @@
+[workspace]
+members = [
+  "lib/radiant-zed-extension",
+  "lib/tree-sitter-radiance",
+]
