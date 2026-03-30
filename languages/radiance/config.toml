@@ -1,0 +1,4 @@
+name = "radiance"
+grammar = "radiance"
+path_suffixes = ["rad"]
+line_comments = ["// "]

@@ -1,0 +1,10 @@
+id = "radiant"
+name = "zed-radiant"
+description = "Zed language extension for radiant.computer"
+version = "0.0.1"
+schema_version = 1
+authors = ["Sunny G"]
+repository = "https://github.com/sunny-g/radiant.computer"
+
+[grammars.radiance]
+repository = "file://tree-sitter-radiance"

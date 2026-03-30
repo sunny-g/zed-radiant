@@ -5,11 +5,11 @@ all: generate
 
 # Generate the parser C code from grammar.js
 generate:
-	tree-sitter generate
+	cd tree-sitter-radiance && tree-sitter generate
 
 # Run standard tree-sitter tests (if corpus exists)
 test: generate
-	tree-sitter test
+	cd tree-sitter-radiance && tree-sitter test
 
 # Clone radiance compiler repository and test grammar against all .rad files
 test-radiance: generate
@@ -19,9 +19,9 @@ test-radiance: generate
 		git clone https://code.radiant.computer/radiance.git radiance; \
 	fi; \
 	echo "Testing grammar against all .rad files in radiance..."; \
-	find radiance -name "*.rad" -print0 | xargs -0 tree-sitter parse -q; \
+	find radiance -name "*.rad" -exec sh -c 'cd tree-sitter-radiance && tree-sitter parse -q "../$$1"' _ {} \; ; \
 	echo "Done testing radiance files."
 
 # Clean generated files
 clean:
-	rm -rf src/ binding.gyp build/ radiance/
+	rm -rf tree-sitter-radiance/binding.gyp tree-sitter-radiance/build/ radiance/
