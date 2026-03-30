@@ -173,6 +173,7 @@ dependencies = [
 [[package]]
 name = "tree-sitter-radiance"
 version = "0.0.1"
+source = "git+https://github.com/sunny-g/tree-sitter-radiance#451c6daaa6314d0b31ae9c0e6f1206a10c31b3fc"
 
 [[package]]
 name = "unicode-ident"

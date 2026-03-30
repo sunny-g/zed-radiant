@@ -1,12 +1,3 @@
-[workspace]
-resolver = "3"
-members = [
-  "tree-sitter-radiance",
-]
-
-[workspace.dependencies]
-tree-sitter-radiance = { path = "tree-sitter-radiance" }
-
 [package]
 name = "zed-radiant"
 version = "0.0.1"
@@ -17,4 +8,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 zed_extension_api = "0.1.0"
-tree-sitter-radiance.workspace = true
+tree-sitter-radiance = { git = "https://github.com/sunny-g/tree-sitter-radiance" }
